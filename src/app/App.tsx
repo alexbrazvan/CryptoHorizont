@@ -726,11 +726,46 @@ function FAQSection() {
 function ContactSection() {
   const { ref, inView } = useInView();
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [form, setForm] = useState({ name: "", email: "", topic: "", message: "" });
 
   const TOPICS = ["General Enquiry", "Crypto Education Session", "Market Research Request", "Web3 Consulting", "Media / Press", "Other"];
 
-  const handleSubmit = (e: React.FormEvent) => { e.preventDefault(); setSent(true); };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setSubmitError("");
+
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/alexandrurazvan0907@gmail.com", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          _replyto: form.email,
+          topic: form.topic || "General Enquiry",
+          message: form.message,
+          _subject: `New CryptoHorizont enquiry from ${form.name}`,
+          _template: "table",
+          _url: "https://cryptohorizont.com/#contact",
+        }),
+      });
+
+      if (!response.ok) throw new Error("Unable to send message");
+
+      setSent(true);
+      setForm({ name: "", email: "", topic: "", message: "" });
+    } catch {
+      setSubmitError("Your message could not be sent. Please try again in a moment.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <section id="contact" className="relative py-28 overflow-hidden">
@@ -768,7 +803,7 @@ function ContactSection() {
                       <div key={key} className="space-y-1.5">
                         <label className="text-xs font-semibold text-[#8fa7cc] uppercase tracking-wider">{label}</label>
                         <input
-                          required type={type} placeholder={placeholder}
+                          required name={key} type={type} placeholder={placeholder}
                           value={form[key as keyof typeof form]}
                           onChange={(e) => setForm({ ...form, [key]: e.target.value })}
                           className="w-full px-4 py-3 rounded-xl text-sm bg-white/[0.04] border border-white/[0.08] text-white placeholder:text-[#3d5476] focus:outline-none focus:border-blue-500/40 transition-colors"
@@ -779,6 +814,7 @@ function ContactSection() {
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-[#8fa7cc] uppercase tracking-wider">Topic</label>
                     <select
+                      name="topic"
                       value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl text-sm border border-white/[0.08] text-white focus:outline-none focus:border-blue-500/40 transition-colors"
                       style={{ background: "rgba(255,255,255,0.04)" }}
@@ -790,13 +826,14 @@ function ContactSection() {
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-[#8fa7cc] uppercase tracking-wider">Message</label>
                     <textarea
-                      required rows={5} placeholder="Tell us what you would like to discuss…"
+                      required name="message" rows={5} placeholder="Tell us what you would like to discuss…"
                       value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl text-sm bg-white/[0.04] border border-white/[0.08] text-white placeholder:text-[#3d5476] focus:outline-none focus:border-blue-500/40 transition-colors resize-none"
                     />
                   </div>
-                  <button type="submit" className="group w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-90 transition-all duration-200 active:scale-[0.99]">
-                    Send Message
+                  {submitError && <p role="alert" className="text-sm text-rose-400">{submitError}</p>}
+                  <button disabled={submitting} type="submit" className="group w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-90 transition-all duration-200 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60">
+                    {submitting ? "Sending…" : "Send Message"}
                     <Send size={15} className="group-hover:translate-x-0.5 transition-transform" />
                   </button>
                 </form>
@@ -812,7 +849,7 @@ function ContactSection() {
             <GlassCard className="p-6 space-y-5">
               <h3 className="font-bold text-white text-lg" style={{ fontFamily: "Outfit, sans-serif" }}>Get in touch</h3>
               {[
-                { icon: Mail, label: "Email", value: "hello@cryptohorizont.io", href: "mailto:hello@cryptohorizont.io" },
+                { icon: Mail, label: "Email", value: "alexandrurazvan0907@gmail.com", href: "mailto:alexandrurazvan0907@gmail.com" },
                 { icon: MessageSquare, label: "Response time", value: "Within 2 business days", href: undefined },
               ].map(({ icon: Icon, label, value, href }) => (
                 <div key={label} className="flex items-start gap-3">
@@ -914,7 +951,7 @@ function Footer() {
         </div>
 
         <div className="flex flex-col md:flex-row justify-between items-center gap-4 pt-6 border-t border-white/[0.04]">
-          <p className="text-xs text-[#3d5476] font-mono">© 2024 CryptoHorizont. All rights reserved. Active since 2014.</p>
+          <p className="text-xs text-[#3d5476] font-mono">© 2026 CryptoHorizont. All rights reserved. Active since 2014.</p>
           <div className="flex gap-4">
             {["Privacy Policy", "Terms of Use", "Cookie Policy"].map((l) => (
               <a key={l} href="#" className="text-xs text-[#3d5476] hover:text-[#5d7aa3] transition-colors">{l}</a>
